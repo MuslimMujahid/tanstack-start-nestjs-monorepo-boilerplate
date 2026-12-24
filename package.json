@@ -11,12 +11,12 @@
     "test": "turbo run test"
   },
   "devDependencies": {
-    "prettier": "^3.9.6",
-    "turbo": "^2.10.12",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
     "typescript": "6.0.3"
   },
   "engines": {
-    "node": ">=22.22.1"
+    "node": ">=22.22.3"
   },
   "devEngines": {
     "packageManager": {

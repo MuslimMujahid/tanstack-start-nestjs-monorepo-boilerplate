@@ -12,7 +12,7 @@ A full-stack boilerplate built with Bun and Turborepo. The repository combines a
 ## Prerequisites
 
 - [Bun](https://bun.sh/) 1.3 or newer
-- [Node.js](https://nodejs.org/) 22.22.1 or newer
+- [Node.js](https://nodejs.org/) 22.22.3 or newer
 
 ## Getting started
 

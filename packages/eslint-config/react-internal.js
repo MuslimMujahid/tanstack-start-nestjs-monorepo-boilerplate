@@ -24,7 +24,9 @@ export const config = [
     plugins: {
       "react-hooks": pluginReactHooks,
     },
-    settings: { react: { version: "detect" } },
+    // Keep in sync with the frontend's React version: "detect" crashes on
+    // ESLint 10 because eslint-plugin-react calls the removed getFilename().
+    settings: { react: { version: "19.3" } },
     rules: {
       ...pluginReactHooks.configs.recommended.rules,
       "react/react-in-jsx-scope": "off",
