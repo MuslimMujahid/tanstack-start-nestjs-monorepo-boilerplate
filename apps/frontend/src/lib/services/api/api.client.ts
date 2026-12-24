@@ -5,12 +5,20 @@ import type { ApiErrorResponse } from "./api.types";
 const apiUrl = import.meta.env.VITE_API_URL;
 
 if (!apiUrl) {
-  throw new Error("VITE_API_URL is not set. Configure it using the root .env.example.");
+  throw new Error(
+    "VITE_API_URL is not set. Configure it using the root .env.example.",
+  );
 }
 
-export const api = axios.create({ baseURL: apiUrl, headers: { "Content-Type": "application/json" }, withCredentials: true });
+export const api = axios.create({
+  baseURL: apiUrl,
+  headers: { "Content-Type": "application/json" },
+  withCredentials: true,
+});
 
-function extractApiErrorMessage(error: AxiosError<ApiErrorResponse>): string | null {
+function extractApiErrorMessage(
+  error: AxiosError<ApiErrorResponse>,
+): string | null {
   const responseMessage = error.response?.data?.error?.message;
 
   if (typeof responseMessage === "string" && responseMessage.trim()) {
@@ -36,4 +44,7 @@ export function toApiError(error: unknown, fallbackMessage: string): Error {
   return new Error(fallbackMessage);
 }
 
-api.interceptors.response.use((response) => response, (error) => Promise.reject(error));
+api.interceptors.response.use(
+  (response) => response,
+  (error) => Promise.reject(error),
+);

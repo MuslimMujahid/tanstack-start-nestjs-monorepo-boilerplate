@@ -1,19 +1,36 @@
 /// <reference types="vite/client" />
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+} from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import "@/styles/globals.css";
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({ meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { title: "TanStack Start" }] }),
-  component: RootComponent,
-  notFoundComponent: NotFound,
-});
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+  {
+    head: () => ({
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "TanStack Start" },
+      ],
+    }),
+    component: RootComponent,
+    notFoundComponent: NotFound,
+  },
+);
 
 function RootComponent() {
-  return <RootDocument><ReactQueryDevtools initialIsOpen={false} /><Outlet /></RootDocument>;
-
+  return (
+    <RootDocument>
+      <ReactQueryDevtools initialIsOpen={false} />
+      <Outlet />
+    </RootDocument>
+  );
 }
 
 function NotFound() {
@@ -28,7 +45,16 @@ function NotFound() {
   );
 }
 
-
 function RootDocument({ children }: { children: ReactNode }) {
-  return <html lang="en"><head><HeadContent /></head><body>{children}<Scripts /></body></html>;
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
 }
