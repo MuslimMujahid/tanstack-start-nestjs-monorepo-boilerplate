@@ -55,6 +55,16 @@ If `FRONTEND_PORT` changes, update the `--port` flag in `apps/frontend/package.j
 
 Environment symlinks require a Unix-like shell. On Windows, enable Developer Mode or use an elevated terminal.
 
+## Prisma client
+
+The backend's Prisma client is generated and not committed. Generate it after the environment files are in place, and again whenever `apps/backend/prisma/schema.prisma` changes:
+
+```sh
+bun run --cwd apps/backend db:generate
+```
+
+Type checks, tests, builds, and the pre-commit hook all need it.
+
 ## Development database
 
 `docker/docker-compose.dev.yml` provides a PostgreSQL 17 service for local development. It interpolates the `BACKEND_DB_*` variables from the root `.env`, so pass `--env-file` when running it from the repository root:
@@ -63,7 +73,23 @@ Environment symlinks require a Unix-like shell. On Windows, enable Developer Mod
 docker compose --env-file .env -f docker/docker-compose.dev.yml up -d
 ```
 
+Once it is running, apply the migrations to create the tables. Sign-up and sign-in fail without them:
+
+```sh
+bun run --cwd apps/backend db:migrate
+```
+
 Data persists in the `postgres-data` volume. Stop it with the same file arguments: `docker compose --env-file .env -f docker/docker-compose.dev.yml down`.
+
+## Running the applications
+
+Run the development servers for both applications:
+
+```sh
+bun run dev
+```
+
+Open the frontend at [http://localhost:3000](http://localhost:3000). The backend listens on [http://localhost:5000](http://localhost:5000).
 
 ## Production images
 
@@ -74,14 +100,6 @@ docker compose --env-file .env -f docker/docker-compose.prod.yml up -d --build
 ```
 
 `VITE_API_URL` is inlined into the frontend bundle at build time, so the compose file passes it as a build argument; changing it requires a rebuild of the frontend image. The backend reads its configuration (`BACKEND_PORT`, `FRONTEND_PORT`) from the container environment at runtime.
-
-Run the development servers for both applications:
-
-```sh
-bun run dev
-```
-
-Open the frontend at [http://localhost:3000](http://localhost:3000). The backend listens on [http://localhost:5000](http://localhost:5000).
 
 ## Common commands
 
@@ -97,9 +115,11 @@ bun run check-types
 bun run test
 ```
 
+Each command runs the corresponding Turborepo task across the workspaces that define it.
+
 A Husky pre-commit hook runs oxlint fixes and Prettier on staged files, then type checks and unit tests. `bun install` sets it up.
 
-Each command runs the corresponding Turborepo task across the workspaces that define it.
+GitHub Actions runs the same checks, plus builds and backend e2e tests, on pull requests and pushes to `main`.
 
 ### Run one workspace
 
@@ -120,8 +140,8 @@ bunx turbo run test --filter=backend
 You can also run an application's package scripts directly:
 
 ```sh
-bun --cwd apps/frontend run dev
-bun --cwd apps/backend run dev
+bun run --cwd apps/frontend dev
+bun run --cwd apps/backend dev
 ```
 
 ## Repository layout
