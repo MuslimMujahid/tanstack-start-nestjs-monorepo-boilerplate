@@ -14,6 +14,10 @@ export const api = axios.create({
   baseURL: apiUrl,
   headers: { "Content-Type": "application/json" },
   withCredentials: true,
+  // Without a limit, a backend that never answers leaves the UI loading
+  // forever. Pass a higher `timeout` for slow requests such as uploads.
+  timeout: 15_000,
+  timeoutErrorMessage: "The server took too long to respond",
 });
 
 function extractApiErrorMessage(
