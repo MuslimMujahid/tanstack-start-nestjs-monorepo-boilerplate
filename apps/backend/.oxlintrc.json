@@ -1,11 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": [
-    "./node_modules/@repo/oxlint-config/base.json"
-  ],
-  "plugins": [
-    "typescript"
-  ],
+  "extends": ["./node_modules/@repo/oxlint-config/base.json"],
+  "plugins": ["typescript"],
   "options": {
     "typeAware": true
   },
@@ -14,9 +10,7 @@
     "jest": true,
     "node": true
   },
-  "ignorePatterns": [
-    "src/generated"
-  ],
+  "ignorePatterns": ["src/generated"],
   "rules": {
     "typescript/await-thenable": "error",
     "typescript/no-array-delete": "error",
@@ -41,5 +35,97 @@
     "typescript/restrict-plus-operands": "error",
     "typescript/restrict-template-expressions": "error",
     "typescript/unbound-method": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/modules/**/*.ts",
+        "src/app.controller.ts",
+        "src/app.service.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/generated/**",
+                  "@prisma/*",
+                  "**/infra/prisma",
+                  "**/infra/prisma/**"
+                ],
+                "message": "Use a repository contract from database/interfaces instead of Prisma."
+              },
+              {
+                "group": [
+                  "**/database/repositories",
+                  "**/database/repositories/**"
+                ],
+                "message": "Inject the contract from database/interfaces. Only a *.module.ts file may import a repository, to bind it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/**/*.module.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/generated/**",
+                  "@prisma/*",
+                  "**/infra/prisma",
+                  "**/infra/prisma/**"
+                ],
+                "message": "Use a repository contract from database/interfaces instead of Prisma."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/database/**/*.ts", "src/infra/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/modules/**"],
+                "message": "The database and infra layers must not depend on feature modules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/shared/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/modules/**",
+                  "**/database/**",
+                  "**/infra/**",
+                  "**/generated/**"
+                ],
+                "message": "Shared code must not depend on the rest of the app."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

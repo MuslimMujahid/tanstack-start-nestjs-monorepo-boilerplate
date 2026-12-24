@@ -13,6 +13,8 @@ NestJS 12 with Better Auth and Prisma 7. To add a module, endpoint, or table, us
 | `src/infra/<name>`          | One Nest module per external system (Prisma, auth) | Other `infra` modules, never `modules`               |
 | `src/shared`                | Errors, response wrapping, pagination              | Nothing in the app                                   |
 
+The linter enforces these import rules.
+
 - Controllers and services never import Prisma, `src/generated`, or a repository class. They inject a contract, such as `USER_REPOSITORY` with `IUserRepository`.
 - A `*.module.ts` file may import a repository class, only to bind it to its token.
 - Repositories select just the entity's fields. They contain no HTTP or business logic.
@@ -39,11 +41,12 @@ These are sent **without** the wrapper:
 
 ## Errors
 
-Throw `ApiException` from `src/shared/errors` with a code from `error-codes.ts`, a message, and a status. `AllExceptionsFilter` turns it into `{ error: { code, message, details } }`. If no code fits, add one to `error-codes.ts` instead of using `UNKNOWN`.
+Throw `ApiException` from `src/shared/errors` with a code from `error-codes.ts`, a message, and a status. `AllExceptionsFilter` turns it into `{ error: { code, message, details } }`. If no code fits, add one to `error-codes.ts` instead of using `UNKNOWN`. Nest's own exceptions, including failed validation, get their code from `mapStatusToCode` in the filter, so add new statuses there too.
 
 ## Configuration
 
 - Read settings through `ConfigService`, not `process.env`. Use `getOrThrow` for required values.
+- `FRONTEND_URL` is the one origin allowed by CORS and Better Auth. Use it wherever you need the frontend's address; don't build it from `FRONTEND_PORT`.
 - Add new variables to `validateEnvironment` in `app.module.ts` and to the root `.env.example`.
 
 ## Tests
