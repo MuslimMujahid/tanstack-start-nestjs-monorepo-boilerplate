@@ -9,6 +9,7 @@ Forms use `useAppForm` from `@/lib/hooks/forms` with a Zod schema. Paths are rel
 
 ## Rules
 
+- This skill covers state, validation, and submitting. For the inputs and layout, prefer shadcn components such as `Field` and `Input` (see the `shadcn` skill). The example uses plain elements so it works before those are added.
 - Name the schema `xyzSchema` and infer its type as `XyzInput`.
 - Give the form a small API such as `onSubmit(values)`. It shouldn't make API requests itself; the parent passes a mutation (see the `add-api-query` skill).
 - **Zod errors are objects.** Show each error's `message`. Joining the errors directly shows `[object Object]`.
