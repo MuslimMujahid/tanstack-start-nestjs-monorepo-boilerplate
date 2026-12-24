@@ -64,10 +64,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
       } else if (response !== null && typeof response === 'object') {
         const responseMessage = (response as Record<string, unknown>).message;
 
-        message =
-          typeof responseMessage === 'string'
-            ? responseMessage
-            : JSON.stringify(responseMessage);
+        if (typeof responseMessage === 'string') {
+          message = responseMessage;
+        } else if (Array.isArray(responseMessage)) {
+          // ValidationPipe reports one message per failed rule.
+          message = responseMessage.join(', ');
+        } else {
+          message = exception.message;
+        }
       }
 
       return {
@@ -89,8 +93,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private mapStatusToCode(status: number): ErrorCode {
     const mapping: Record<number, ErrorCode> = {
       [HttpStatus.INTERNAL_SERVER_ERROR]: ErrorCodes.INTERNAL_SERVER_ERROR,
+      [HttpStatus.BAD_REQUEST]: ErrorCodes.BAD_REQUEST,
+      [HttpStatus.UNAUTHORIZED]: ErrorCodes.UNAUTHORIZED,
       [HttpStatus.FORBIDDEN]: ErrorCodes.FORBIDDEN,
       [HttpStatus.NOT_FOUND]: ErrorCodes.NOT_FOUND,
+      [HttpStatus.CONFLICT]: ErrorCodes.CONFLICT,
       [HttpStatus.TOO_MANY_REQUESTS]: ErrorCodes.TOO_MANY_REQUEST,
     };
 

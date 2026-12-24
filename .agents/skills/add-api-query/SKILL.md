@@ -81,7 +81,7 @@ export function useCreateNote() {
 
 ## 4. Use it in a component
 
-Handle the loading, error, and empty states. `toApiError` turns any failure into an `Error` with a readable message. Queries retry three times first, so the error appears after several seconds.
+Handle the loading, error, and empty states. `toApiError` turns any failure into an `Error` with a readable message. Network errors and 5xx responses are retried three times first, so those errors appear after several seconds. Other failures, such as a 401, appear at once.
 
 ```tsx
 // apps/frontend/src/components/notes/note-list.tsx
@@ -124,6 +124,8 @@ export function NoteList() {
 
 - **Data for a signed-in user**, which is the backend's default: use `useQuery` as above. It loads in the browser. A route loader or `useSuspenseQuery` would run on the server without the visitor's cookies and get a 401.
 - **Public data**, from an `@AllowAnonymous()` endpoint: you can load it on the server, so it's in the first HTML. Call `context.queryClient.ensureQueryData(options())` in the route's `loader` and read it with `useQuery`. The server uses `VITE_API_URL` too, so that address must be reachable from the frontend server. Inside a container, `localhost` is the container itself.
+
+Requests time out after 15 seconds. For a slow one, such as an upload, pass a higher `timeout` in the request options.
 
 ## 6. Check it
 

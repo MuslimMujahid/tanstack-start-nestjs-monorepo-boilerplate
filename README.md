@@ -40,16 +40,17 @@ bun run setup-env --force
 
 Shared variables are prefixed with the app that owns the value (`FRONTEND_*` or `BACKEND_*`). Vite public variables use the `VITE_*` prefix:
 
-| Variable              | Default                 | Consumed by                                       |
-| --------------------- | ----------------------- | ------------------------------------------------- |
-| `FRONTEND_PORT`       | `3000`                  | Frontend dev server; backend CORS origin          |
-| `BACKEND_PORT`        | `5000`                  | Backend listen port                               |
-| `VITE_API_URL`        | `http://localhost:5000` | Frontend API client                               |
-| `BACKEND_DB_HOST`     | `localhost`             | Backend database connection                       |
-| `BACKEND_DB_PORT`     | `5432`                  | Backend database connection; compose port mapping |
-| `BACKEND_DB_USER`     | `postgres`              | Backend database connection; compose              |
-| `BACKEND_DB_PASSWORD` | `postgres`              | Backend database connection; compose              |
-| `BACKEND_DB_NAME`     | `app`                   | Backend database connection; compose              |
+| Variable              | Default                           | Consumed by                                       |
+| --------------------- | --------------------------------- | ------------------------------------------------- |
+| `FRONTEND_PORT`       | `3000`                            | Frontend dev server; default for `FRONTEND_URL`   |
+| `FRONTEND_URL`        | `http://localhost:$FRONTEND_PORT` | Origin the backend accepts browser requests from  |
+| `BACKEND_PORT`        | `5000`                            | Backend listen port                               |
+| `VITE_API_URL`        | `http://localhost:5000`           | Frontend API client                               |
+| `BACKEND_DB_HOST`     | `localhost`                       | Backend database connection                       |
+| `BACKEND_DB_PORT`     | `5432`                            | Backend database connection; compose port mapping |
+| `BACKEND_DB_USER`     | `postgres`                        | Backend database connection; compose              |
+| `BACKEND_DB_PASSWORD` | `postgres`                        | Backend database connection; compose              |
+| `BACKEND_DB_NAME`     | `app`                             | Backend database connection; compose              |
 
 If `FRONTEND_PORT` changes, update the `--port` flag in `apps/frontend/package.json`'s `dev` script to match.
 
@@ -100,6 +101,8 @@ docker compose --env-file .env -f docker/docker-compose.prod.yml up -d --build
 ```
 
 `VITE_API_URL` is inlined into the frontend bundle at build time, so the compose file passes it as a build argument; changing it requires a rebuild of the frontend image. To check that a running frontend serves its page, scripts, styles, and fonts, run `scripts/smoke-frontend.sh http://localhost:3000`. The backend reads its configuration (`BACKEND_PORT`, `FRONTEND_PORT`) from the container environment at runtime.
+
+When you deploy to real domains, set `FRONTEND_URL` to the frontend's public URL, `BACKEND_AUTH_URL` and `VITE_API_URL` to the backend's, and `BACKEND_AUTH_SECRET` to a random value. Without `FRONTEND_URL`, browsers block the frontend's requests to the backend. Host both apps under the same parent domain, such as `app.example.com` and `api.example.com`; browsers don't send the session cookie between unrelated sites.
 
 ## Common commands
 
