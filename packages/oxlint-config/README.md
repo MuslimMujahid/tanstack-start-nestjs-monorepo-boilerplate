@@ -2,7 +2,7 @@
 
 Shared oxlint configuration.
 
-- `base.json` — JavaScript and TypeScript rules for every workspace.
+- `base.json` — JavaScript, TypeScript, and blank-line spacing rules for every workspace.
 - `react.json` — `base.json` plus React, React Hooks, and Turborepo environment-variable rules.
 
 Extend one from an app's `.oxlintrc.json`:

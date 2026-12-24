@@ -15,6 +15,7 @@ function RootComponent() {
   return <RootDocument><ReactQueryDevtools initialIsOpen={false} /><Outlet /></RootDocument>;
 
 }
+
 function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 text-center">

@@ -15,12 +15,14 @@ describe('AppController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
         transform: true,
       }),
     );
+
     app.useGlobalFilters(app.get(AllExceptionsFilter));
     app.useGlobalInterceptors(app.get(ResponseInterceptor));
     await app.init();

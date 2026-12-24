@@ -91,6 +91,7 @@ Run these commands from the repository root:
 bun run dev
 bun run build
 bun run lint
+bun run lint:fix
 bun run format:check
 bun run check-types
 bun run test

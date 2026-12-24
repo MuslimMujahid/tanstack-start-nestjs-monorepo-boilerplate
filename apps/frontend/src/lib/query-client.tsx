@@ -14,5 +14,6 @@ export function createQueryClient() {
       },
     }),
   });
+
   return queryClient;
 }

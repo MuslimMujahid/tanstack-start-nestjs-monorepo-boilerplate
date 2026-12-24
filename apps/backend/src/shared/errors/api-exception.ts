@@ -13,6 +13,7 @@ export class ApiException extends HttpException {
 
   constructor(options: ApiExceptionOptions) {
     const { code, message, details = {}, status } = options;
+
     super(
       {
         error: {
@@ -23,6 +24,7 @@ export class ApiException extends HttpException {
       },
       status,
     );
+
     this.code = code;
   }
 }

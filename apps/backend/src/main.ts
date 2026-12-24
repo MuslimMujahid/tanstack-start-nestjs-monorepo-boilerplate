@@ -17,7 +17,9 @@ async function bootstrap(): Promise<void> {
     origin: `http://localhost:${configService.get<number>('FRONTEND_PORT', 3000)}`,
     credentials: true,
   });
+
   app.use(helmet());
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -33,6 +35,7 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
 
   const port = configService.get<number>('BACKEND_PORT', 5000);
+
   await app.listen(port);
 }
 

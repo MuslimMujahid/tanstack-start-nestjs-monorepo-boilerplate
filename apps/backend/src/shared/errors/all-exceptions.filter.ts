@@ -45,6 +45,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
           details: Record<string, unknown>;
         };
       };
+
       return {
         status: exception.getStatus(),
         code: response.error.code,
@@ -62,6 +63,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         message = response;
       } else if (response !== null && typeof response === 'object') {
         const responseMessage = (response as Record<string, unknown>).message;
+
         message =
           typeof responseMessage === 'string'
             ? responseMessage
@@ -91,6 +93,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       [HttpStatus.NOT_FOUND]: ErrorCodes.NOT_FOUND,
       [HttpStatus.TOO_MANY_REQUESTS]: ErrorCodes.TOO_MANY_REQUEST,
     };
+
     return mapping[status] ?? ErrorCodes.UNKNOWN;
   }
 
