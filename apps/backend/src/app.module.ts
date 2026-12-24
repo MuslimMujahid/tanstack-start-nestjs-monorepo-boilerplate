@@ -33,16 +33,43 @@ function requireString(config: Record<string, unknown>, name: string): string {
   return value;
 }
 
+/** Browsers send an origin without a path or trailing slash, so drop both. */
+function parseOrigin(
+  config: Record<string, unknown>,
+  name: string,
+  defaultValue: string,
+): string {
+  const value = config[name];
+
+  if (value === undefined || value === '') {
+    return defaultValue;
+  }
+
+  const url = typeof value === 'string' ? URL.parse(value) : null;
+
+  if (url?.protocol !== 'http:' && url?.protocol !== 'https:') {
+    throw new Error(`${name} must be an http or https URL`);
+  }
+
+  return url.origin;
+}
+
 export function validateEnvironment(
   config: Record<string, unknown>,
 ): Record<string, unknown> {
   const backendPort = parsePort(config, 'BACKEND_PORT', 5000);
+  const frontendPort = parsePort(config, 'FRONTEND_PORT', 3000);
   const authUrl = config.BACKEND_AUTH_URL;
 
   return {
     ...config,
     BACKEND_PORT: backendPort,
-    FRONTEND_PORT: parsePort(config, 'FRONTEND_PORT', 3000),
+    FRONTEND_PORT: frontendPort,
+    FRONTEND_URL: parseOrigin(
+      config,
+      'FRONTEND_URL',
+      `http://localhost:${frontendPort}`,
+    ),
     BACKEND_DB_HOST: requireString(config, 'BACKEND_DB_HOST'),
     BACKEND_DB_PORT: parsePort(config, 'BACKEND_DB_PORT', 5432),
     BACKEND_DB_USER: requireString(config, 'BACKEND_DB_USER'),

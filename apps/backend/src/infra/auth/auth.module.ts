@@ -17,9 +17,7 @@ import { createAuth } from './auth';
         auth: createAuth(prisma, {
           secret: config.getOrThrow<string>('BACKEND_AUTH_SECRET'),
           baseURL: config.getOrThrow<string>('BACKEND_AUTH_URL'),
-          trustedOrigins: [
-            `http://localhost:${config.get<number>('FRONTEND_PORT', 3000)}`,
-          ],
+          trustedOrigins: [config.getOrThrow<string>('FRONTEND_URL')],
         }),
       }),
     }),
