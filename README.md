@@ -159,6 +159,12 @@ packages/
   typescript-config/
 ```
 
+## Coding agents
+
+`AGENTS.md` files hold the rules for the repository and each app. Step-by-step recipes for common tasks are skills in `.agents/skills`, with a link to each one in `.claude/skills` for Claude Code. Edit the files in `.agents/skills`.
+
+The links are symlinks, so on Windows enable Developer Mode and Git's `core.symlinks` before cloning.
+
 ## Further reading
 
 - [TanStack Start](https://tanstack.com/start/latest)

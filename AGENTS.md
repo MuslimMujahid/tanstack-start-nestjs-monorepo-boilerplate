@@ -1,31 +1,45 @@
-# Project Guidelines
+# Project guidelines
 
-This repository is a Bun/Turborepo monorepo containing a TanStack Start frontend, a NestJS 12 backend, and shared configuration packages. Before changing code, read the `AGENTS.md` that governs the target directory and follow the most specific applicable guide.
+Bun/Turborepo monorepo with a TanStack Start frontend, a NestJS 12 backend, and shared configuration packages. Before changing an app, read its guide:
 
-## Repository structure
+- [apps/frontend/AGENTS.md](./apps/frontend/AGENTS.md): routing, server rendering, API access, and UI rules.
+- [apps/backend/AGENTS.md](./apps/backend/AGENTS.md): layers, authentication, responses, errors, and configuration.
 
-- `apps/frontend` — TanStack Start application using Vite, Tailwind CSS 4, shadcn/ui, TanStack Router/Query/Form, and Axios.
-- `apps/backend` — NestJS 12 application with Better Auth and Prisma 7.
-- `packages/oxlint-config` — shared oxlint configuration.
-- `packages/typescript-config` — shared TypeScript configuration.
+`packages/oxlint-config` and `packages/typescript-config` hold the shared lint and TypeScript settings.
 
-## Global rules
+## Commands
 
-- **TypeScript:** Keep strict typing enabled. Avoid `any`; use `unknown` and narrow it when a value is not known. Prefer `type` for data and utility definitions and `interface` for object contracts such as component props when an interface is useful.
-- **Exports:** Prefer named exports throughout product source. TanStack Start and other framework/config entrypoints may use a default export when the framework requires it (for example, route/config definitions); do not add default exports merely for convenience.
-- **Imports:** Follow each app's configured import style and directory barrels. The frontend may use its configured `@/*` alias; the backend uses relative imports. Do not introduce aliases that are not configured in the target app.
-- **Consistency:** Reuse existing names, directory structure, error/response contracts, and dependency patterns before introducing a new one.
+Run these from the repository root. Use `bun` and `bunx`; `npm` and `npx` are rejected here.
 
-## AGENTS.md index
+| Task                             | Command                                                               |
+| -------------------------------- | --------------------------------------------------------------------- |
+| Install dependencies             | `bun install`                                                         |
+| Create the `.env` files          | `bun run setup-env`                                                   |
+| Generate the Prisma client       | `bun run --cwd apps/backend db:generate`                              |
+| Start both apps                  | `bun run dev`                                                         |
+| Fix lint problems and formatting | `bun run lint:fix`                                                    |
+| Run every check                  | `bunx turbo run lint format:check check-types test build --ui=stream` |
+| Run backend e2e tests            | `bun run --cwd apps/backend test:e2e`                                 |
 
-| Domain | Guideline file | Focus |
-| :--- | :--- | :--- |
-| **Repository root** | [AGENTS.md](./AGENTS.md) | Monorepo structure and global conventions. |
-| **Frontend root** | [apps/frontend/AGENTS.md](./apps/frontend/AGENTS.md) | TanStack Start, Vite, routing, SSR, and frontend practices. |
-| **Frontend components** | [apps/frontend/src/components/AGENTS.md](./apps/frontend/src/components/AGENTS.md) | Shared and UI component structure. |
-| **Frontend forms** | [apps/frontend/src/components/forms/AGENTS.md](./apps/frontend/src/components/forms/AGENTS.md) | TanStack Form field and validation patterns. |
-| **Frontend API services** | [apps/frontend/src/lib/services/api/AGENTS.md](./apps/frontend/src/lib/services/api/AGENTS.md) | Axios client and TanStack Query service conventions. |
-| **Backend root** | [apps/backend/AGENTS.md](./apps/backend/AGENTS.md) | NestJS architecture, conventions, and testing. |
-| **Backend database** | [apps/backend/src/database/AGENTS.md](./apps/backend/src/database/AGENTS.md) | Entities, repository contracts, and persistence adapters. |
-| **Backend infrastructure** | [apps/backend/src/infra/AGENTS.md](./apps/backend/src/infra/AGENTS.md) | Prisma, Better Auth, and configuration wiring. |
-| **Backend domain modules** | [apps/backend/src/modules/AGENTS.md](./apps/backend/src/modules/AGENTS.md) | Feature modules, services, controllers, and DI. |
+The Prisma client is not committed. Generate it after a fresh install and after every change to `schema.prisma`; type checks, tests, and builds need it.
+
+## Before you finish
+
+1. Run `bun run lint:fix`. It also adds the blank lines and braces the lint rules require.
+2. Run every check with the command above, plus the e2e tests if the backend changed.
+3. Commit new migrations. Never edit generated files: `apps/backend/src/generated` and `apps/frontend/src/routeTree.gen.ts`.
+
+## Code rules for both apps
+
+- Avoid `any`. Use `unknown` and narrow it.
+- Use `type` for data and component props, and `interface` for contracts that a class implements.
+- Use named exports. Default exports are only for files whose tool requires one, such as `vite.config.ts`.
+- Read a neighbouring file first and follow its names, structure, and import style.
+
+## Skills
+
+Step-by-step recipes live in `.agents/skills`, and `.claude/skills` links to them. Edit the files in `.agents/skills`, and add a matching link when you add a skill.
+
+- `add-backend-feature`: a new domain module, endpoint, or database table.
+- `add-api-query`: calling the backend from the frontend.
+- `add-form`: a form with validation.
