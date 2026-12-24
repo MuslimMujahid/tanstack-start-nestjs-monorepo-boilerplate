@@ -40,16 +40,16 @@ bun run setup-env --force
 
 Shared variables are prefixed with the app that owns the value (`FRONTEND_*` or `BACKEND_*`). Vite public variables use the `VITE_*` prefix:
 
-| Variable | Default | Consumed by |
-| --- | --- | --- |
-| `FRONTEND_PORT` | `3000` | Frontend dev server; backend CORS origin |
-| `BACKEND_PORT` | `5000` | Backend listen port |
-| `VITE_API_URL` | `http://localhost:5000` | Frontend API client |
-| `BACKEND_DB_HOST` | `localhost` | Backend database connection |
-| `BACKEND_DB_PORT` | `5432` | Backend database connection; compose port mapping |
-| `BACKEND_DB_USER` | `postgres` | Backend database connection; compose |
-| `BACKEND_DB_PASSWORD` | `postgres` | Backend database connection; compose |
-| `BACKEND_DB_NAME` | `app` | Backend database connection; compose |
+| Variable              | Default                 | Consumed by                                       |
+| --------------------- | ----------------------- | ------------------------------------------------- |
+| `FRONTEND_PORT`       | `3000`                  | Frontend dev server; backend CORS origin          |
+| `BACKEND_PORT`        | `5000`                  | Backend listen port                               |
+| `VITE_API_URL`        | `http://localhost:5000` | Frontend API client                               |
+| `BACKEND_DB_HOST`     | `localhost`             | Backend database connection                       |
+| `BACKEND_DB_PORT`     | `5432`                  | Backend database connection; compose port mapping |
+| `BACKEND_DB_USER`     | `postgres`              | Backend database connection; compose              |
+| `BACKEND_DB_PASSWORD` | `postgres`              | Backend database connection; compose              |
+| `BACKEND_DB_NAME`     | `app`                   | Backend database connection; compose              |
 
 If `FRONTEND_PORT` changes, update the `--port` flag in `apps/frontend/package.json`'s `dev` script to match.
 
@@ -96,6 +96,8 @@ bun run format:check
 bun run check-types
 bun run test
 ```
+
+A Husky pre-commit hook runs oxlint fixes and Prettier on staged files, then type checks and unit tests. `bun install` sets it up.
 
 Each command runs the corresponding Turborepo task across the workspaces that define it.
 

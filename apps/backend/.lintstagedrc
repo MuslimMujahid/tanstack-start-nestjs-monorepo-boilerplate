@@ -1,0 +1,4 @@
+{
+  "*.ts": ["oxlint --fix", "oxlint --fix", "prettier --ignore-unknown --write"],
+  "!(*.ts)": "prettier --ignore-unknown --write"
+}

@@ -1,0 +1,8 @@
+{
+  "*.{ts,tsx}": [
+    "oxlint --fix",
+    "oxlint --fix --max-warnings 0",
+    "prettier --ignore-unknown --write"
+  ],
+  "!(*.{ts,tsx})": "prettier --ignore-unknown --write"
+}
