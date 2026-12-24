@@ -38,4 +38,13 @@ describe('AppController (e2e)', () => {
       .expect(200)
       .expect({ data: 'Hello World!' });
   });
+
+  it('/users/me (GET) rejects signed-out requests', () => {
+    return request(app.getHttpServer())
+      .get('/users/me')
+      .expect(401)
+      .expect({
+        error: { code: 'UNAUTHORIZED', message: 'Unauthorized', details: {} },
+      });
+  });
 });
