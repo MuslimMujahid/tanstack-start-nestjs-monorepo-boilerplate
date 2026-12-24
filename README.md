@@ -67,7 +67,7 @@ Type checks, tests, builds, and the pre-commit hook all need it.
 
 ## Development database
 
-`docker/docker-compose.dev.yml` provides a PostgreSQL 17 service for local development. It interpolates the `BACKEND_DB_*` variables from the root `.env`, so pass `--env-file` when running it from the repository root:
+`docker/docker-compose.dev.yml` provides a PostgreSQL 18 service for local development. It interpolates the `BACKEND_DB_*` variables from the root `.env`, so pass `--env-file` when running it from the repository root:
 
 ```sh
 docker compose --env-file .env -f docker/docker-compose.dev.yml up -d
@@ -79,7 +79,7 @@ Once it is running, apply the migrations to create the tables. Sign-up and sign-
 bun run --cwd apps/backend db:migrate
 ```
 
-Data persists in the `postgres-data` volume. Stop it with the same file arguments: `docker compose --env-file .env -f docker/docker-compose.dev.yml down`.
+Data persists in the `postgres18-data` volume. Stop it with the same file arguments: `docker compose --env-file .env -f docker/docker-compose.dev.yml down`.
 
 ## Running the applications
 
