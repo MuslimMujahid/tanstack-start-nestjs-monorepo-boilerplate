@@ -1,12 +1,12 @@
 # TanStack Start + NestJS Monorepo
 
-A full-stack boilerplate built with Bun and Turborepo. The repository combines a TanStack Start frontend, a NestJS backend, and shared ESLint and TypeScript configuration packages.
+A full-stack boilerplate built with Bun and Turborepo. The repository combines a TanStack Start frontend, a NestJS backend, and shared oxlint and TypeScript configuration packages.
 
 ## What's included
 
 - `apps/frontend` — TanStack Start application using Vite, Tailwind CSS 4, shadcn/ui, TanStack Query, and TanStack Form.
 - `apps/backend` — NestJS 12 application.
-- `packages/eslint-config` — shared ESLint configuration.
+- `packages/oxlint-config` — shared oxlint configuration.
 - `packages/typescript-config` — shared TypeScript configuration.
 
 ## Prerequisites
@@ -91,6 +91,7 @@ Run these commands from the repository root:
 bun run dev
 bun run build
 bun run lint
+bun run format:check
 bun run check-types
 bun run test
 ```
@@ -131,7 +132,7 @@ apps/
   backend/
     src/                  # NestJS modules and shared server code
 packages/
-  eslint-config/
+  oxlint-config/
   typescript-config/
 ```
 

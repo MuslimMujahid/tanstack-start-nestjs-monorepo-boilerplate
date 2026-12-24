@@ -7,6 +7,7 @@
     "lint": "turbo run lint",
     "setup-env": "node scripts/setup-env.js",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "format:check": "turbo run format:check",
     "check-types": "turbo run check-types",
     "test": "turbo run test"
   },

@@ -6,7 +6,7 @@ This repository is a Bun/Turborepo monorepo containing a TanStack Start frontend
 
 - `apps/frontend` — TanStack Start application using Vite, Tailwind CSS 4, shadcn/ui, TanStack Router/Query/Form, and Axios.
 - `apps/backend` — NestJS 12 application with Better Auth and Prisma 7.
-- `packages/eslint-config` — shared ESLint configuration.
+- `packages/oxlint-config` — shared oxlint configuration.
 - `packages/typescript-config` — shared TypeScript configuration.
 
 ## Global rules
