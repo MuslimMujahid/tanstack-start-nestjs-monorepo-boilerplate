@@ -22,8 +22,6 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL}
     env_file: ../.env
-    environment:
-      HOSTNAME: 0.0.0.0
     ports:
       - "${FRONTEND_PORT}:3000"
     depends_on:

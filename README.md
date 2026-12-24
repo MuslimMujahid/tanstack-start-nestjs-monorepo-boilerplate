@@ -93,13 +93,13 @@ Open the frontend at [http://localhost:3000](http://localhost:3000). The backend
 
 ## Production images
 
-`apps/frontend/Dockerfile` and `apps/backend/Dockerfile` build self-contained production images (turbo prune + Bun install + Node runtime). `docker/docker-compose.prod.yml` runs both apps and intentionally excludes the database — point `BACKEND_DB_*` at an external database:
+`apps/frontend/Dockerfile` and `apps/backend/Dockerfile` build self-contained production images (turbo prune + Bun install + Node runtime). The frontend image holds only the Nitro build output (`.output`), which has its dependencies bundled. `docker/docker-compose.prod.yml` runs both apps and intentionally excludes the database — point `BACKEND_DB_*` at an external database:
 
 ```sh
 docker compose --env-file .env -f docker/docker-compose.prod.yml up -d --build
 ```
 
-`VITE_API_URL` is inlined into the frontend bundle at build time, so the compose file passes it as a build argument; changing it requires a rebuild of the frontend image. The backend reads its configuration (`BACKEND_PORT`, `FRONTEND_PORT`) from the container environment at runtime.
+`VITE_API_URL` is inlined into the frontend bundle at build time, so the compose file passes it as a build argument; changing it requires a rebuild of the frontend image. To check that a running frontend serves its page, scripts, styles, and fonts, run `scripts/smoke-frontend.sh http://localhost:3000`. The backend reads its configuration (`BACKEND_PORT`, `FRONTEND_PORT`) from the container environment at runtime.
 
 ## Common commands
 
@@ -119,7 +119,7 @@ Each command runs the corresponding Turborepo task across the workspaces that de
 
 A Husky pre-commit hook runs oxlint fixes and Prettier on staged files, then type checks and unit tests. `bun install` sets it up.
 
-GitHub Actions runs the same checks, plus builds and backend e2e tests, on pull requests and pushes to `main`.
+GitHub Actions runs the same checks, plus builds and backend e2e tests, on pull requests and pushes to `main`. It also builds the frontend image, starts it, and checks that the page and its assets load.
 
 ### Run one workspace
 

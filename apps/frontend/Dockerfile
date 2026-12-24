@@ -17,10 +17,12 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=prune /app/out/full/ .
 RUN bun run --filter=frontend build
 
-FROM oven/bun:1.3 AS runtime
-ENV NODE_ENV=production HOSTNAME=0.0.0.0
+# .output bundles the server's dependencies and the static files, so the
+# runtime image needs no node_modules.
+FROM node:22-alpine AS runtime
+ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=build /app/apps/frontend/dist ./dist
-USER bun
+COPY --from=build /app/apps/frontend/.output ./.output
+USER node
 EXPOSE 3000
-CMD ["bun", "dist/server/server.js"]
+CMD ["node", ".output/server/index.mjs"]
