@@ -52,3 +52,23 @@ jobs:
 
       - name: Backend e2e tests
         run: bun run --filter=backend test:e2e
+
+  frontend-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the production image
+        run: docker build -f apps/frontend/Dockerfile -t frontend .
+
+      - name: Start it and check the page and its assets load
+        run: |
+          docker run -d --name frontend -p 3000:3000 frontend
+          scripts/smoke-frontend.sh http://localhost:3000
+
+      - name: Show the container logs
+        if: failure()
+        run: docker logs frontend

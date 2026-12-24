@@ -4,7 +4,7 @@
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${BACKEND_DB_USER}
@@ -13,7 +13,9 @@ services:
     ports:
       - "${BACKEND_DB_PORT}:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # Since 18 the image keeps data in a versioned subdirectory, so mount
+      # the parent rather than .../data.
+      - postgres18-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -21,4 +23,4 @@ services:
       retries: 5
 
 volumes:
-  postgres-data:
+  postgres18-data:

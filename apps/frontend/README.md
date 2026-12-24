@@ -22,4 +22,4 @@ bun run lint
 bun run check-types
 ```
 
-Production builds are emitted to `dist`; `start` serves `dist/server/server.js`.
+Production builds are emitted to `.output` by [Nitro](https://nitro.build). The folder is self-contained: it holds the server with its dependencies bundled, plus the static files. `start` runs it with Node on port 3000; set `PORT` to change that.

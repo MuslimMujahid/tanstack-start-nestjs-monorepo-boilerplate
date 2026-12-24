@@ -24,6 +24,7 @@ coverage
 # Build outputs
 build
 dist
+.output
 
 # Debug
 npm-debug.log*

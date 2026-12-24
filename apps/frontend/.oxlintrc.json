@@ -1,18 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": [
-    "./node_modules/@repo/oxlint-config/react.json"
-  ],
-  "plugins": [
-    "typescript",
-    "react"
-  ],
+  "extends": ["./node_modules/@repo/oxlint-config/react.json"],
+  "plugins": ["typescript", "react"],
   "env": {
     "builtin": true,
     "browser": true,
     "serviceworker": true
   },
-  "ignorePatterns": [
-    "dist/**"
-  ]
+  "ignorePatterns": [".output/**"]
 }
