@@ -113,6 +113,17 @@ Variables you leave out come from `.env`.
 
 When you deploy to real domains, set `FRONTEND_URL` to the frontend's public URL, `BACKEND_AUTH_URL` and `VITE_API_URL` to the backend's, and `BACKEND_AUTH_SECRET` to a random value. Without `FRONTEND_URL`, browsers block the frontend's requests to the backend. Host both apps under the same parent domain, such as `app.example.com` and `api.example.com`; browsers don't send the session cookie between unrelated sites.
 
+In production, each IP address gets 3 sign-in attempts every 10 seconds. Better Auth reads the visitor's address from `X-Forwarded-For`, which works behind one proxy that sets it to a single address. With no proxy, or several in a row, it can't tell visitors apart, so they all share those 3 attempts. Users then see "Too many requests", and the backend logs `Rate limiting could not determine a client IP`. To fix it, name the header your proxy puts the address in, in `apps/backend/src/infra/auth/auth.ts`. For Cloudflare:
+
+```ts
+advanced: {
+  disableOriginCheck: false,
+  ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },
+},
+```
+
+Only name a header that your proxy always overwrites, and make sure the backend can't be reached without going through the proxy. Otherwise an attacker can send a fake address with every attempt and avoid the limit.
+
 ## Common commands
 
 Run these commands from the repository root:
