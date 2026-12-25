@@ -22,7 +22,7 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
       database: config.getOrThrow<string>('BACKEND_DB_NAME'),
     });
 
-    super({ adapter: new PrismaPg(pool) });
+    super({ adapter: new PrismaPg(pool, { disposeExternalPool: true }) });
   }
 
   async onModuleDestroy(): Promise<void> {

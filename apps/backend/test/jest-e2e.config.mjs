@@ -7,6 +7,7 @@ const preset = createDefaultEsmPreset({
 export default {
   ...preset,
   rootDir: '.',
+  globalSetup: './global-setup.mjs',
   testRegex: '.*\\.e2e-spec\\.ts$',
   moduleNameMapper: {
     '^@shared/(.*)$': '<rootDir>/src/shared/$1',
