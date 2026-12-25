@@ -23,16 +23,13 @@ Run these from the repository root. Use `bun` and `bunx`; `npm` and `npx` are re
 
 The Prisma client is not committed. Generate it after a fresh install and after every change to `schema.prisma`; type checks, tests, and builds need it.
 
-## Keep the change to its purpose
+## Principal engineering
 
-- Fix the whole problem, including the same bug elsewhere, but nothing else. Mention other improvements instead of making them.
-- Don't add options, abstractions, or fallbacks for needs that don't exist yet.
-- Check the code, the platform, and installed packages before adding a dependency.
-- If you can't finish everything, say which parts are missing. Never present part of the work as all of it.
+Check what the system actually does rather than recalling a pattern for it. Ground every decision in the real code and data, fail loud, keep one home per fact, and never claim done without the verification that proves it.
 
 ## Protect data
 
-The critical paths here are sign-in and sessions, access to a user's records, and database migrations. They need the most careful testing and checking.
+**Critical paths**: sign-in and sessions, access to a user's records, and database migrations. They need the most careful testing and checking. This is the default list; ask the user to update it as the application grows.
 
 - Check that a record belongs to the signed-in user before returning or changing it.
 - Never edit a migration that has been applied. Add a new one.
@@ -52,21 +49,3 @@ The critical paths here are sign-in and sessions, access to a user's records, an
 - Use `type` for data and component props, and `interface` for contracts that a class implements.
 - Use named exports. Default exports are only for files whose tool requires one, such as `vite.config.ts`.
 - Read a neighbouring file first and follow its names, structure, and import style.
-
-## Skills
-
-Recipes and engineering guidance live in `.agents/skills`, and `.claude/skills` links to them. Edit the files in `.agents/skills`, and add a matching link when you add a skill.
-
-- `add-backend-feature`: a new domain module, endpoint, or database table.
-- `add-api-query`: calling the backend from the frontend.
-- `add-form`: a form with validation.
-- `handling-failures`: errors, fallbacks, defaults, and retries.
-- `scoping-changes`: how much belongs in a change, and in what order.
-- `testing-changes`: which tests a change needs, and which it doesn't.
-- `writing-unit-tests`: writing tests that are worth having.
-- `verifying-before-done`: proving a change works before reporting it.
-- `shadcn`: adding and using shadcn/ui components. This one is third-party, installed with `bunx skills` and pinned in `skills-lock.json`.
-
-The `shadcn` skill has one local change. The command near the top of its `SKILL.md` must be `bunx --bun shadcn@latest info --json -c apps/frontend`, because the original uses `npx`, which fails here and stops the skill from loading in Claude Code. Make the change again after running `bunx skills update`.
-
-The last five before `shadcn` are copied from [principal-engineer](https://github.com/riekelt/principal-engineer) by riekelt, with only the references that don't apply here changed. Keep them about judgement; project details belong in the `AGENTS.md` files.

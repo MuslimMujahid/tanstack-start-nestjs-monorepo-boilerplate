@@ -166,6 +166,8 @@ packages/
 
 `AGENTS.md` files hold the rules for the repository and each app. Step-by-step recipes for common tasks are skills in `.agents/skills`, with a link to each one in `.claude/skills` for Claude Code. Edit the files in `.agents/skills`.
 
+`bunx skills update` undoes a local fix in the `shadcn` skill. Afterwards, change the command near the top of `.agents/skills/shadcn/SKILL.md` back to `bunx --bun shadcn@latest info --json -c apps/frontend`; the original uses `npx`, which fails here and stops the skill from loading in Claude Code.
+
 The links are symlinks, so on Windows enable Developer Mode and Git's `core.symlinks` before cloning.
 
 ## Further reading
