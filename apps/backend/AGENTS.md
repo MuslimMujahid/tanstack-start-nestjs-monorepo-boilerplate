@@ -4,14 +4,14 @@ NestJS 12 with Better Auth and Prisma 7. To add a module, endpoint, or table, us
 
 ## Layers
 
-| Directory                   | Holds                                              | May depend on                                        |
-| --------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| `src/modules/<name>`        | Controllers and use-case services                  | `database/entities`, `database/interfaces`, `shared` |
-| `src/database/interfaces`   | Repository contracts and their injection tokens    | `database/entities`                                  |
-| `src/database/entities`     | Record types derived from generated Prisma types   | Types from `generated/prisma/client`                 |
-| `src/database/repositories` | Prisma implementations of the contracts            | `infra/prisma`, entities, interfaces                 |
-| `src/infra/<name>`          | One Nest module per external system (Prisma, auth) | Other `infra` modules, never `modules`               |
-| `src/shared`                | Errors, response wrapping, pagination              | Nothing in the app                                   |
+| Directory                   | Holds                                              | May depend on                                              |
+| --------------------------- | -------------------------------------------------- | ---------------------------------------------------------- |
+| `src/modules/<name>`        | Controllers and use-case services                  | `database/entities`, `database/interfaces`, `shared`       |
+| `src/database/interfaces`   | Repository contracts and their injection tokens    | `database/entities`                                        |
+| `src/database/entities`     | Record types derived from generated Prisma types   | Types from `generated/prisma/client`                       |
+| `src/database/repositories` | Prisma implementations of the contracts            | `infra/prisma`, entities, interfaces, Prisma's error types |
+| `src/infra/<name>`          | One Nest module per external system (Prisma, auth) | Other `infra` modules, never `modules`                     |
+| `src/shared`                | Errors, response wrapping, pagination              | Nothing in the app                                         |
 
 The linter enforces these import rules.
 
@@ -41,6 +41,8 @@ These are sent **without** the wrapper:
 
 ## Errors
 
+See the `handling-failures` skill for what to catch and where.
+
 Throw `ApiException` from `src/shared/errors` with a code from `error-codes.ts`, a message, and a status. `AllExceptionsFilter` turns it into `{ error: { code, message, details } }`. If no code fits, add one to `error-codes.ts` instead of using `UNKNOWN`. Nest's own exceptions, including failed validation, get their code from `mapStatusToCode` in the filter, so add new statuses there too.
 
 ## Configuration
@@ -50,6 +52,8 @@ Throw `ApiException` from `src/shared/errors` with a code from `error-codes.ts`,
 - Add new variables to `validateEnvironment` in `app.module.ts` and to the root `.env.example`.
 
 ## Tests
+
+See the `testing` skill for which tests to write.
 
 - Unit tests are `*.spec.ts` files next to the code; e2e tests are `test/*.e2e-spec.ts`. To run some of them, add part of the path: `bun run --cwd apps/backend test users`.
 - Jest runs as ES modules, so the `jest` global is not available. Use small hand-written fakes for repositories.

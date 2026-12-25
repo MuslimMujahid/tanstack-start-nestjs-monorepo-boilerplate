@@ -23,11 +23,26 @@ Run these from the repository root. Use `bun` and `bunx`; `npm` and `npx` are re
 
 The Prisma client is not committed. Generate it after a fresh install and after every change to `schema.prisma`; type checks, tests, and builds need it.
 
+## Keep the change to its purpose
+
+- Fix the whole problem, including the same bug elsewhere, but nothing else. Mention other improvements instead of making them.
+- Don't add options, abstractions, or fallbacks for needs that don't exist yet.
+- Check the code, the platform, and installed packages before adding a dependency.
+- If you can't finish everything, say which parts are missing. Never present part of the work as all of it.
+
+## Protect data
+
+- Check that a record belongs to the signed-in user before returning or changing it.
+- Never edit a migration that has been applied. Add a new one.
+- Ask before deleting or resetting data, and look at what it holds first. That includes `prisma migrate reset` and `docker compose down -v`.
+- Never print or commit secrets, and never overwrite changes you didn't make.
+
 ## Before you finish
 
 1. Run `bun run lint:fix`. It also adds the blank lines and braces the lint rules require.
 2. Run every check with the command above, plus the e2e tests if the backend changed.
-3. Commit new migrations. Never edit generated files: `apps/backend/src/generated` and `apps/frontend/src/routeTree.gen.ts`.
+3. Follow the `verifying-before-done` skill: run the change where it's used, not only its tests.
+4. Commit new migrations. Never edit generated files: `apps/backend/src/generated` and `apps/frontend/src/routeTree.gen.ts`.
 
 ## Code rules for both apps
 
@@ -43,6 +58,11 @@ Step-by-step recipes live in `.agents/skills`, and `.claude/skills` links to the
 - `add-backend-feature`: a new domain module, endpoint, or database table.
 - `add-api-query`: calling the backend from the frontend.
 - `add-form`: a form with validation.
+- `handling-failures`: errors, fallbacks, retries, and timeouts.
+- `testing`: which tests a change needs, and how to write them.
+- `verifying-before-done`: proving a change works before reporting it.
 - `shadcn`: adding and using shadcn/ui components. This one is third-party, installed with `bunx skills` and pinned in `skills-lock.json`.
 
 The `shadcn` skill has one local change. The command near the top of its `SKILL.md` must be `bunx --bun shadcn@latest info --json -c apps/frontend`, because the original uses `npx`, which fails here and stops the skill from loading in Claude Code. Make the change again after running `bunx skills update`.
+
+`handling-failures`, `testing`, and `verifying-before-done` are based on ideas from [principal-engineer](https://github.com/riekelt/principal-engineer) by riekelt, rewritten for this repository.
