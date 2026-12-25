@@ -32,6 +32,8 @@ The Prisma client is not committed. Generate it after a fresh install and after 
 
 ## Protect data
 
+The critical paths here are sign-in and sessions, access to a user's records, and database migrations. They need the most careful testing and checking.
+
 - Check that a record belongs to the signed-in user before returning or changing it.
 - Never edit a migration that has been applied. Add a new one.
 - Ask before deleting or resetting data, and look at what it holds first. That includes `prisma migrate reset` and `docker compose down -v`.
@@ -53,16 +55,18 @@ The Prisma client is not committed. Generate it after a fresh install and after 
 
 ## Skills
 
-Step-by-step recipes live in `.agents/skills`, and `.claude/skills` links to them. Edit the files in `.agents/skills`, and add a matching link when you add a skill.
+Recipes and engineering guidance live in `.agents/skills`, and `.claude/skills` links to them. Edit the files in `.agents/skills`, and add a matching link when you add a skill.
 
 - `add-backend-feature`: a new domain module, endpoint, or database table.
 - `add-api-query`: calling the backend from the frontend.
 - `add-form`: a form with validation.
-- `handling-failures`: errors, fallbacks, retries, and timeouts.
-- `testing`: which tests a change needs, and how to write them.
+- `handling-failures`: errors, fallbacks, defaults, and retries.
+- `scoping-changes`: how much belongs in a change, and in what order.
+- `testing-changes`: which tests a change needs, and which it doesn't.
+- `writing-unit-tests`: writing tests that are worth having.
 - `verifying-before-done`: proving a change works before reporting it.
 - `shadcn`: adding and using shadcn/ui components. This one is third-party, installed with `bunx skills` and pinned in `skills-lock.json`.
 
 The `shadcn` skill has one local change. The command near the top of its `SKILL.md` must be `bunx --bun shadcn@latest info --json -c apps/frontend`, because the original uses `npx`, which fails here and stops the skill from loading in Claude Code. Make the change again after running `bunx skills update`.
 
-`handling-failures`, `testing`, and `verifying-before-done` are based on ideas from [principal-engineer](https://github.com/riekelt/principal-engineer) by riekelt, rewritten for this repository.
+The last five before `shadcn` are copied from [principal-engineer](https://github.com/riekelt/principal-engineer) by riekelt, with only the references that don't apply here changed. Keep them about judgement; project details belong in the `AGENTS.md` files.

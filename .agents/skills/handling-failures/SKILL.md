@@ -1,91 +1,47 @@
 ---
 name: handling-failures
-description: Handle errors so that no failure is hidden, in the NestJS backend or the TanStack Start frontend. Use when writing or changing a try/catch, fallback, default value, retry, timeout, or error message, including when the goal is only to stop something crashing.
+description: "Load when writing or changing error handling of any kind: catch blocks, fallbacks, defaults, retries, degraded modes, including when the goal is just to make something not crash."
+license: MIT, see ../principal-engineer.LICENSE
 ---
 
-# Handle failures
+# Handling failures
 
-A hidden error is worse than a crash: the app looks healthy while showing wrong data.
+## Overview
 
-## The rule
+A swallowed error is a bug with its evidence destroyed. Core contract: **every failure path does exactly one of three things, and all three are loud.** A system that looks healthy while serving wrong data is worse than one that crashes.
 
-Everywhere a failure is caught, do one of these:
+## The contract
 
-1. **Rethrow it**, usually by not catching it at all.
-2. **Return a result the caller must handle**, so the compiler complains if they don't.
-3. **Show it** to the user.
-4. **Carry on without it, and log a warning** that says what is missing. Only do this when the feature still gives correct results, and say so in a comment.
+Every catch and failure path either:
 
-Never return an empty list, `null`, zero, or old data in place of a failure. The caller can't tell it apart from a real answer.
+1. **Logs at WARN or ERROR and rethrows**, or
+2. **Logs and returns a TYPED failure the caller must handle** (a result type, a sealed error, a status the compiler or contract forces downstream code to acknowledge; in the frontend, showing the user the error counts as logging it), or
+3. **Logs and enters an explicitly documented degraded mode** (named in the code and its documentation, with something observable saying the system is degraded).
 
-Catch only the failure you expect, and rethrow the rest. If code you're editing already hides an error, fix it or tell the user.
+Forbidden, no exceptions:
 
-## Backend
+- Bare catch-and-continue.
+- Catch-and-return-default (empty list, null, zero, cached copy) that masks the failure.
+- `?? fallback` and its cousins where the fallback hides that the primary failed. A fallback is acceptable only when the absence is ALSO surfaced loudly elsewhere.
 
-`AllExceptionsFilter` handles everything that isn't caught. It sends a generic 500 and logs the original error, so most code needs no try/catch.
+## Corollaries
 
-| Situation                        | Do this                                                     |
-| -------------------------------- | ----------------------------------------------------------- |
-| The request can't be fulfilled   | Throw `ApiException` with a code, message, and status       |
-| A record is missing              | Throw `NOT_FOUND`; don't return `null` from a controller    |
-| A record belongs to another user | Throw the same `NOT_FOUND`, so its existence isn't revealed |
-| A bug or an outage               | Let it reach the filter                                     |
-| A required setting is missing    | Fail at startup in `validateEnvironment`                    |
+- **A missing required entry fails loud.** Something absent from a registry, config, or catalog is a build or startup failure, never a silent default.
+- **Error states are visible.** A workflow must not appear healthy while failing; surface the error state in the UI, the metrics, or the logs someone actually watches.
+- **Operator-facing remediation is specific.** "connection failed, check REDIS_URL and whether redis responds to PING" beats "an error occurred".
+- **Retries are bounded and observable.**
+- **Replays of side-effecting operations are idempotent.**
+- **Degraded modes have a bound.** Skip-and-continue needs the explicit threshold where degradation becomes abort, as a named, operator-tunable constant. The guard must exist; its value is a judgment call to make with the owner. An unbounded degraded mode is a slow-motion swallow.
+- **On failure paths, observability is part of the minimum**, not gold-plating. The log line, the counter, and the alert ship with the fix; a failure path without them is the silent swallow with better intentions.
 
-The message goes to the user, so never put a database error, stack trace, or secret in it. The filter only logs 500s. If you turn an unexpected error into another status, log the original first with Nest's `Logger`.
+## Touching existing swallows
 
-Repositories don't know about HTTP, so they return an expected failure as a value. The service decides what it means:
+Code you are editing that already swallows: fix it as part of the work, or explicitly flag it as owed with what it hides. Leaving it silently is endorsing it. In review, a NEW silent swallow is an automatic BLOCKER; a pre-existing one you touched and left unflagged is a WARNING against the change.
 
-```ts
-// In the repository. Prisma reports a broken unique constraint as P2002.
-async create(data: CreateNoteData): Promise<Note | 'duplicate'> {
-  try {
-    return await this.prisma.note.create({ data, select: noteSelect });
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2002'
-    ) {
-      return 'duplicate';
-    }
+## Common mistakes
 
-    throw error;
-  }
-}
-```
-
-```ts
-// In the service.
-async create(data: CreateNoteData): Promise<Note> {
-  const note = await this.noteRepository.create(data);
-
-  if (note === 'duplicate') {
-    throw new ApiException({
-      code: ErrorCodes.CONFLICT,
-      message: 'You already have a note with this title',
-      status: HttpStatus.CONFLICT,
-    });
-  }
-
-  return note;
-}
-```
-
-Import `Prisma` from `../../generated/prisma/client`. The `await` in `return await` matters: without it, the error skips the `catch`.
-
-## Frontend
-
-- Check `isError` before using a query's data. `query.data?.data ?? []` shows a failed request as an empty list.
-- Turn errors into text with `toApiError(error, 'Unable to …')`, and show it with `role="alert"`.
-- Catch a rejected `mutateAsync`, as the `add-form` skill does. With `mutate`, show `mutation.error`.
-- Keep what the user typed when saving fails.
-- Queries already retry network errors and 5xx responses. Don't add another retry around them.
-
-## Retries and timeouts
-
-- Limit every retry, and only retry an action that is safe to repeat. Retrying a payment or an email can send it twice.
-- Give every call to an outside service a timeout, such as `AbortSignal.timeout(10_000)` with `fetch`. `fetch` doesn't reject on a 4xx or 5xx, so check `response.ok`.
-
-## Check it
-
-Make the failure happen and look at the result: the status and body for an endpoint, the message on screen for a page. Then add a test for it with the `testing` skill.
+- "It should never happen" as a reason to swallow. Those paths are exactly the ones that need a loud alarm when they do.
+- Logging at DEBUG and calling it handled. If nobody sees it in production, it is a swallow with extra steps.
+- Catching broad (`Exception`, `catch {}`) to handle narrow. The unexpected failure dies silently beside the expected one.
+- A degraded mode nobody documented. Degradation only the author knows about is an outage the operator cannot diagnose.
+- Making the test pass by defaulting the failure. The test goes green; the defect graduates to production.
