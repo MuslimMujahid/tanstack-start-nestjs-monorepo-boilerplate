@@ -87,3 +87,45 @@ jobs:
       - name: Show the container logs
         if: failure()
         run: docker logs frontend
+
+  backend-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Matches the values in .env.example.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the production image
+        run: docker build -f apps/backend/Dockerfile -t backend .
+
+      - name: Create the tables
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          cat apps/backend/prisma/migrations/*/migration.sql |
+            docker exec -i "$POSTGRES_CONTAINER" psql -U postgres -d app -v ON_ERROR_STOP=1
+
+      - name: Start it and check a user can sign up and be read back
+        run: |
+          docker run -d --name backend --network host --env-file .env.example backend
+          scripts/smoke-backend.sh http://localhost:5000
+
+      - name: Show the container logs
+        if: failure()
+        run: docker logs backend

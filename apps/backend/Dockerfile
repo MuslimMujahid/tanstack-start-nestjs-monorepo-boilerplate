@@ -38,12 +38,15 @@ RUN node ../../node_modules/.bin/prisma generate
 # root package.json pins devEngines.packageManager to bun.
 RUN node ../../node_modules/.bin/nest build
 
-# Production-only dependencies for the runtime image.
+# Production-only dependencies for the runtime image. Bun also installs
+# optional peers, which would add the Prisma CLI, TypeScript, React and more, so
+# leave peers out. A peer the app does need belongs in its own dependencies.
 FROM oven/bun:1.3 AS prod-deps
 WORKDIR /app
 COPY --from=prune /app/out/json/ .
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --production --linker hoisted
+    bun install --frozen-lockfile --production --filter=backend --omit=peer \
+    --linker hoisted
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
