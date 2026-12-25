@@ -43,3 +43,6 @@ Step-by-step recipes live in `.agents/skills`, and `.claude/skills` links to the
 - `add-backend-feature`: a new domain module, endpoint, or database table.
 - `add-api-query`: calling the backend from the frontend.
 - `add-form`: a form with validation.
+- `shadcn`: adding and using shadcn/ui components. This one is third-party, installed with `bunx skills` and pinned in `skills-lock.json`.
+
+The `shadcn` skill has one local change. The command near the top of its `SKILL.md` must be `bunx --bun shadcn@latest info --json -c apps/frontend`, because the original uses `npx`, which fails here and stops the skill from loading in Claude Code. Make the change again after running `bunx skills update`.

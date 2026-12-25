@@ -37,7 +37,7 @@ Browser code can only read `import.meta.env.VITE_*`. These values are public and
 
 ## UI
 
-- Use the primitives in `src/components/ui` before building your own, and Base UI for new interactive ones.
+- Use the primitives in `src/components/ui` before building your own. Add missing ones with the `shadcn` skill: run `bunx --bun shadcn@latest add <name>` in `apps/frontend`, not `npx`, then `bun run lint:fix` from the root.
 - Combine conditional classes with `cn`, not string interpolation. Space children with `gap-*` on a flex or grid parent, not `space-*`.
 - Use the theme colours from `src/styles/globals.css`, such as `text-muted-foreground`.
 - Every input needs a label. Link its errors with `aria-describedby` and set `aria-invalid`. Announce errors with `role="alert"`.
