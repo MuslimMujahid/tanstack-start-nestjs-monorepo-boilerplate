@@ -23,11 +23,25 @@ Run these from the repository root. Use `bun` and `bunx`; `npm` and `npx` are re
 
 The Prisma client is not committed. Generate it after a fresh install and after every change to `schema.prisma`; type checks, tests, and builds need it.
 
+## Principal engineering
+
+Check what the system actually does rather than recalling a pattern for it. Ground every decision in the real code and data, fail loud, keep one home per fact, and never claim done without the verification that proves it.
+
+## Protect data
+
+**Critical paths**: sign-in and sessions, access to a user's records, and database migrations. They need the most careful testing and checking. This is the default list; ask the user to update it as the application grows.
+
+- Check that a record belongs to the signed-in user before returning or changing it.
+- Never edit a migration that has been applied. Add a new one.
+- Ask before deleting or resetting data, and look at what it holds first. That includes `prisma migrate reset` and `docker compose down -v`.
+- Never print or commit secrets, and never overwrite changes you didn't make.
+
 ## Before you finish
 
 1. Run `bun run lint:fix`. It also adds the blank lines and braces the lint rules require.
 2. Run every check with the command above, plus the e2e tests if the backend changed.
-3. Commit new migrations. Never edit generated files: `apps/backend/src/generated` and `apps/frontend/src/routeTree.gen.ts`.
+3. Follow the `verifying-before-done` skill: run the change where it's used, not only its tests.
+4. Commit new migrations. Never edit generated files: `apps/backend/src/generated` and `apps/frontend/src/routeTree.gen.ts`.
 
 ## Code rules for both apps
 
@@ -35,14 +49,3 @@ The Prisma client is not committed. Generate it after a fresh install and after 
 - Use `type` for data and component props, and `interface` for contracts that a class implements.
 - Use named exports. Default exports are only for files whose tool requires one, such as `vite.config.ts`.
 - Read a neighbouring file first and follow its names, structure, and import style.
-
-## Skills
-
-Step-by-step recipes live in `.agents/skills`, and `.claude/skills` links to them. Edit the files in `.agents/skills`, and add a matching link when you add a skill.
-
-- `add-backend-feature`: a new domain module, endpoint, or database table.
-- `add-api-query`: calling the backend from the frontend.
-- `add-form`: a form with validation.
-- `shadcn`: adding and using shadcn/ui components. This one is third-party, installed with `bunx skills` and pinned in `skills-lock.json`.
-
-The `shadcn` skill has one local change. The command near the top of its `SKILL.md` must be `bunx --bun shadcn@latest info --json -c apps/frontend`, because the original uses `npx`, which fails here and stops the skill from loading in Claude Code. Make the change again after running `bunx skills update`.
