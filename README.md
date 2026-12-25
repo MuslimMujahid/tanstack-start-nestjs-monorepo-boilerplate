@@ -102,6 +102,15 @@ docker compose --env-file .env -f docker/docker-compose.prod.yml up -d --build
 
 `VITE_API_URL` is inlined into the frontend bundle at build time, so the compose file passes it as a build argument; changing it requires a rebuild of the frontend image. To check that a running frontend serves its page, scripts, styles, and fonts, run `scripts/smoke-frontend.sh http://localhost:3000`. To check that a running backend can create a user and read it back, run `scripts/smoke-backend.sh http://localhost:5000`. It leaves a test user in the database, so don't run it against real data. The backend reads its configuration (`BACKEND_PORT`, `FRONTEND_PORT`) from the container environment at runtime.
 
+The backend image doesn't apply database migrations. Before you start a new version, run them from the repository, with `BACKEND_DB_*` pointing at the production database. Sign-up and sign-in fail on a database without the tables:
+
+```sh
+BACKEND_DB_HOST=db.example.com BACKEND_DB_USER=... BACKEND_DB_PASSWORD=... BACKEND_DB_NAME=... \
+  bun run --cwd apps/backend db:migrate:deploy
+```
+
+Variables you leave out come from `.env`.
+
 When you deploy to real domains, set `FRONTEND_URL` to the frontend's public URL, `BACKEND_AUTH_URL` and `VITE_API_URL` to the backend's, and `BACKEND_AUTH_SECRET` to a random value. Without `FRONTEND_URL`, browsers block the frontend's requests to the backend. Host both apps under the same parent domain, such as `app.example.com` and `api.example.com`; browsers don't send the session cookie between unrelated sites.
 
 ## Common commands
