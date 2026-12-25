@@ -5,7 +5,7 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { ApiException } from './api-exception';
 import { ErrorCode, ErrorCodes } from './error-codes';
 
@@ -19,7 +19,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       this.resolveErrorPayload(exception);
 
     if (status === Number(HttpStatus.INTERNAL_SERVER_ERROR)) {
-      this.logError(exception);
+      this.logError(exception, ctx.getRequest<Request>());
     }
 
     response.status(status).json({
@@ -104,14 +104,17 @@ export class AllExceptionsFilter implements ExceptionFilter {
     return mapping[status] ?? ErrorCodes.UNKNOWN;
   }
 
-  private logError(exception: unknown, requestId?: string): void {
+  private logError(exception: unknown, request: Request): void {
+    // The path leaves out the query string, which can hold tokens.
+    const route = `${request.method} ${request.path}`;
+
     if (exception instanceof Error) {
       console.error(
-        `[${requestId}] Unhandled exception: ${exception.message}`,
+        `[${route}] Unhandled exception: ${exception.message}`,
         exception.stack,
       );
     } else {
-      console.error(`[${requestId}] Unhandled non-error exception:`, exception);
+      console.error(`[${route}] Unhandled non-error exception:`, exception);
     }
   }
 }
