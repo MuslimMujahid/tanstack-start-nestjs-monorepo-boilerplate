@@ -122,6 +122,14 @@ Each command runs the corresponding Turborepo task across the workspaces that de
 
 A Husky pre-commit hook runs oxlint fixes and Prettier on staged files, then type checks and unit tests. `bun install` sets it up.
 
+The backend e2e tests run separately and need PostgreSQL, such as the [development database](#development-database):
+
+```sh
+bun run --cwd apps/backend test:e2e
+```
+
+They create and migrate their own database, named after `BACKEND_DB_NAME` with `_test` added, so they don't touch your development data.
+
 GitHub Actions runs the same checks, plus builds and backend e2e tests, on pull requests and pushes to `main`. It also builds the frontend image, starts it, and checks that the page and its assets load.
 
 ### Run one workspace
@@ -133,6 +141,7 @@ bunx turbo run dev --filter=frontend
 bunx turbo run build --filter=frontend
 bunx turbo run lint --filter=frontend
 bunx turbo run check-types --filter=frontend
+bunx turbo run test --filter=frontend
 
 bunx turbo run dev --filter=backend
 bunx turbo run build --filter=backend

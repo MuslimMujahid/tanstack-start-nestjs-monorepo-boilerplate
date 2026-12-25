@@ -28,5 +28,8 @@ export function createAuth(prisma: PrismaService, options: AuthOptions) {
     secret: options.secret,
     baseURL: options.baseURL,
     trustedOrigins: options.trustedOrigins,
+    // Better Auth skips this check when NODE_ENV is "test" unless it is set,
+    // which would leave trustedOrigins untested.
+    advanced: { disableOriginCheck: false },
   });
 }

@@ -11,7 +11,9 @@
     "format:check": "prettier --check --end-of-line auto \"src/**/*.{ts,tsx}\" \"*.ts\" \"!src/routeTree.gen.ts\"",
     "lint": "oxlint --max-warnings 0",
     "lint:fix": "oxlint --fix && oxlint --fix && bun run format",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -38,15 +40,19 @@
     "@repo/typescript-config": "*",
     "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
     "nitro": "^3.0.26122300",
     "oxlint": "^1.99.0",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "typescript": "6.0.3",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

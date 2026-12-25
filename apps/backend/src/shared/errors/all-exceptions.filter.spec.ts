@@ -22,7 +22,10 @@ function serialize(exception: unknown): { status?: number; body?: unknown } {
   };
 
   const host = {
-    switchToHttp: () => ({ getResponse: () => response }),
+    switchToHttp: () => ({
+      getResponse: () => response,
+      getRequest: () => ({ method: 'GET', path: '/notes' }),
+    }),
   } as unknown as ArgumentsHost;
 
   new AllExceptionsFilter().catch(exception, host);
@@ -58,5 +61,34 @@ describe('AllExceptionsFilter', () => {
         details: {},
       },
     });
+  });
+
+  it('logs an unexpected error with its route but keeps it from the client', () => {
+    const logged: unknown[][] = [];
+    const originalConsoleError = console.error;
+
+    console.error = (...args: unknown[]) => logged.push(args);
+
+    try {
+      expect(serialize(new Error('Connection lost'))).toEqual({
+        status: 500,
+        body: {
+          error: {
+            code: 'INTERNAL_SERVER_ERROR',
+            message: 'Internal server error',
+            details: {},
+          },
+        },
+      });
+    } finally {
+      console.error = originalConsoleError;
+    }
+
+    expect(logged).toEqual([
+      [
+        '[GET /notes] Unhandled exception: Connection lost',
+        expect.stringContaining('Error: Connection lost'),
+      ],
+    ]);
   });
 });

@@ -47,4 +47,4 @@ Browser code can only read `import.meta.env.VITE_*`. These values are public and
 
 - `bun run build` writes a self-contained server to `.output` with Nitro, and `bun run start` runs it. Run `scripts/smoke-frontend.sh <url>` from the repository root to check that a running build serves its assets.
 - **Type checks don't catch blocked imports, so run a build after changing routes or API code.**
-- No frontend test runner is installed. Ask before adding one.
+- Tests are `*.spec.ts` or `*.spec.tsx` files next to the code, run with Vitest and Testing Library in jsdom: `bun run --cwd apps/frontend test`. In `src/routes`, start the file name with `-`, or the router warns that it isn't a route.

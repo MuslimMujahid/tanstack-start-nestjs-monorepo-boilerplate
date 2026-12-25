@@ -1,31 +1,15 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { setTimeout } from 'node:timers/promises';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AllExceptionsFilter } from '../src/shared/errors';
-import { ResponseInterceptor } from '../src/shared/response';
-import { AppModule } from './../src/app.module';
+import { PrismaService } from '../src/infra/prisma';
+import { createTestApp } from './create-test-app';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        transform: true,
-      }),
-    );
-
-    app.useGlobalFilters(app.get(AllExceptionsFilter));
-    app.useGlobalInterceptors(app.get(ResponseInterceptor));
-    await app.init();
+    app = await createTestApp();
   });
 
   afterAll(async () => {
@@ -39,12 +23,35 @@ describe('AppController (e2e)', () => {
       .expect({ data: 'Hello World!' });
   });
 
-  it('/users/me (GET) rejects signed-out requests', () => {
-    return request(app.getHttpServer())
-      .get('/users/me')
-      .expect(401)
-      .expect({
-        error: { code: 'UNAUTHORIZED', message: 'Unauthorized', details: {} },
-      });
+  it('closes its database connections when it stops', async () => {
+    const stoppedApp = await createTestApp();
+
+    const [connection] = await stoppedApp.get(PrismaService).$queryRaw<
+      [{ pid: number }]
+    >`SELECT pg_backend_pid() AS pid`;
+
+    await stoppedApp.close();
+
+    // An idle connection would stay open for 10 seconds.
+    await expect(isClosedWithin(5000, connection.pid)).resolves.toBe(true);
   });
+
+  /** Postgres drops a connection shortly after the client closes it. */
+  async function isClosedWithin(ms: number, pid: number): Promise<boolean> {
+    const deadline = Date.now() + ms;
+
+    while (Date.now() < deadline) {
+      const open = await app.get(PrismaService).$queryRaw<
+        unknown[]
+      >`SELECT 1 FROM pg_stat_activity WHERE pid = ${pid}`;
+
+      if (open.length === 0) {
+        return true;
+      }
+
+      await setTimeout(50);
+    }
+
+    return false;
+  }
 });

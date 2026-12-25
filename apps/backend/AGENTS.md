@@ -53,4 +53,6 @@ Throw `ApiException` from `src/shared/errors` with a code from `error-codes.ts`,
 
 - Unit tests are `*.spec.ts` files next to the code; e2e tests are `test/*.e2e-spec.ts`. To run some of them, add part of the path: `bun run --cwd apps/backend test users`.
 - Jest runs as ES modules, so the `jest` global is not available. Use small hand-written fakes for repositories.
-- `main.ts` isn't used in e2e tests. If you change its global pipes, filters, or interceptors, update the test setup too.
+- `main.ts` isn't used in e2e tests. If you change its global pipes, filters, or interceptors, update `test/create-test-app.ts` too.
+- e2e tests run against a real Postgres. The setup applies all migrations to a separate `<BACKEND_DB_NAME>_test` database, which is kept between runs, so give each test its own users and records.
+- For an endpoint that returns a user's records, add an e2e test showing that another signed-in user can't reach them. `test/auth.e2e-spec.ts` shows how to sign users up.

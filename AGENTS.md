@@ -23,6 +23,8 @@ Run these from the repository root. Use `bun` and `bunx`; `npm` and `npx` are re
 
 The Prisma client is not committed. Generate it after a fresh install and after every change to `schema.prisma`; type checks, tests, and builds need it.
 
+The e2e tests need a running Postgres, such as the development database in the root `README.md`. They use their own `<BACKEND_DB_NAME>_test` database, so development data is safe.
+
 ## Principal engineering
 
 Check what the system actually does rather than recalling a pattern for it. Ground every decision in the real code and data, fail loud, keep one home per fact, and never claim done without the verification that proves it.

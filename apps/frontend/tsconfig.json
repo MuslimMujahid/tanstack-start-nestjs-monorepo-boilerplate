@@ -7,6 +7,6 @@
     "paths": { "@/*": ["./src/*"] },
     "strictNullChecks": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "*.ts"],
   "exclude": ["node_modules", ".output"]
 }
